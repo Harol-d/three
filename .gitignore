@@ -1,0 +1,16 @@
+# Dependencias
+node_modules/
+
+# Build de Vite
+dist/
+dist-ssr/
+
+# Vercel
+.vercel/
+
+# Logs y archivos locales
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example

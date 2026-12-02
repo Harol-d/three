@@ -1,0 +1,22 @@
+{
+  "name": "maqueta-virtual-3d",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Maqueta virtual 3D interactiva de un desarrollo residencial con Three.js y Vite",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^7.2.2"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}
