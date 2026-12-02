@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maqueta Virtual · Constructora Residencial Piso por Piso</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Fixed Live 3D Maqueta Viewport -->
+  <div id="webgl-container" aria-label="Maqueta Virtual 3D interactiva"></div>
+  <div id="labels-layer" aria-hidden="true"></div>
+
+  <!-- Loading Veil -->
+  <div id="loader-overlay">
+    <div class="loader-card">
+      <div class="loader-spinner"></div>
+      <span class="mono-tag">CARGANDO MAQUETA VIRTUAL 3D</span>
+      <p>Preparando modelo arquitectónico, jardines y pisos interactivos…</p>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <a href="#hero" class="brand">
+      <span class="brand-mark">MV</span>
+      <div class="brand-text">
+        <strong>Maqueta Virtual</strong>
+        <small>Demo</small>
+      </div>
+    </a>
+
+    <nav class="nav-links" aria-label="Secciones de la maqueta">
+      <a href="#hero" class="active">Inicio</a>
+      <a href="#entorno">Jardines &amp; Caminos</a>
+      <a href="#pisos">Piso por Piso</a>
+      <a href="#acabados">Luz &amp; Acabados</a>
+      <!-- <a href="#contacto">Cotizar</a> -->
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="light-pills" role="group" aria-label="Iluminación ambiental">
+        <button type="button" data-lighting="day" class="active" title="Día Claro">Día</button>
+        <button type="button" data-lighting="sunset" title="Atardecer Dorado">Atardecer</button>
+        <button type="button" data-lighting="night" title="Noche Iluminada">Noche</button>
+      </div>
+      <button type="button" id="btn-free-explore" class="btn-outline">Modo Libre 3D</button>
+    </div>
+  </header>
+
+  <!-- Floating HUD shown in Modo Libre 3D -->
+  <aside id="free-hud" class="free-hud" aria-label="Controles de maqueta 3D">
+    <div class="hud-row">
+      <span class="mono-tag" id="hud-floor-pill">P3 · Tipo A</span>
+      <span class="hud-hint">Arrastra para rotar · Rueda para zoom · Clic en un piso para seleccionarlo</span>
+    </div>
+    <div class="hud-controls">
+      <button type="button" data-action="toggle-cutaway" class="btn-primary btn-sm">Corte 3D · Ver Interior</button>
+      <button type="button" data-cam-preset="exterior" class="btn-chip active">Vista Torre</button>
+      <button type="button" data-cam-preset="interior" class="btn-chip">Aérea Interior</button>
+      <button type="button" data-cam-preset="balcony" class="btn-chip">Balcón</button>
+      <button type="button" data-cam-preset="garden" class="btn-chip">Jardín &amp; Caminos</button>
+    </div>
+  </aside>
+
+  <!-- Editorial + Interactive Landing Page Content -->
+  <main id="landing-flow">
+    <!-- SECTION 1: HERO -->
+    <section id="hero" data-scene="hero" class="section-hero">
+      <div class="hero-panel glass-panel">
+        <span class="eyebrow">DESARROLLO RESIDENCIAL EXCLUSIVO · PREVENTA</span>
+        <h1>Maqueta Virtual</h1>
+        <p class="hero-lead">
+          Explora cada apartamento piso por piso en tiempo real. Recorre los senderos ajardinados, evalúa la
+          orientación solar y activa el corte arquitectónico 3D para descubrir la distribución interior.
+        </p>
+
+        <div class="hero-kpis">
+          <div>
+            <strong>12</strong>
+            <span>Niveles Habitables</span>
+          </div>
+          <div>
+            <strong>86 – 195 m²</strong>
+            <span>Tipologías + Balcón</span>
+          </div>
+          <div>
+            <strong>3,200 m²</strong>
+            <span>Pasto &amp; Caminos</span>
+          </div>
+        </div>
+
+        <div class="hero-cta">
+          <a href="#pisos" class="btn-primary">Explorar Piso por Piso</a>
+          <button type="button" id="hero-free-btn" class="btn-secondary">Interactuar en 3D</button>
+        </div>
+      </div>
+
+      <div class="scroll-cue">
+        <span>Desliza para animar el recorrido</span>
+        <div class="scroll-line"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: ENTORNO, PASTO Y CAMINOS -->
+    <section id="entorno" data-scene="entorno" class="section-entorno">
+      <div class="spacer-open" aria-hidden="true"></div>
+      <div class="entorno-stack">
+        <div class="glass-panel card-editorial">
+          <span class="eyebrow">URBANISMO &amp; PAISAJISMO</span>
+          <h2>Pasto vivo, senderos en piedra y acceso peatonal</h2>
+          <p>
+            Diseñamos un parque privado alrededor de la torre: más de tres mil metros cuadrados de praderas naturales,
+            caminos peatonales curvos con bordillos en basalto, espejo de agua y pérgola lounge al aire libre.
+          </p>
+        </div>
+
+        <div class="amenity-grid">
+          <article class="glass-panel mini-card">
+            <span class="mono-tag">01 · JARDINES</span>
+            <h3>Praderas &amp; Arbolado</h3>
+            <p>Césped natural tratado y senderos sombreados que conectan con la plaza de acceso.</p>
+          </article>
+          <article class="glass-panel mini-card">
+            <span class="mono-tag">02 · RECORRIDO</span>
+            <h3>Espejo de Agua &amp; Pérgola</h3>
+            <p>Estancias exteriores iluminadas con bolardos arquitectónicos para el descanso diario.</p>
+          </article>
+          <article class="glass-panel mini-card">
+            <span class="mono-tag">03 · PLANTA BAJA</span>
+            <h3>Lobby &amp; Galería</h3>
+            <p>Recepción acristalada con acceso directo desde el boulevard y zona coworking.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: EXPLORADOR PISO POR PISO + CORTE 3D -->
+    <section id="pisos" data-scene="pisos" class="section-pisos">
+      <div class="pisos-header glass-panel">
+        <div>
+          <span class="eyebrow">EXPLORADOR PISO POR PISO</span>
+          <h2>Selecciona un nivel o haz clic directo sobre el edificio 3D</h2>
+        </div>
+        <div class="pisos-toolbar">
+          <button type="button" data-action="toggle-cutaway" class="btn-primary">
+            Corte 3D · Ver Interior
+          </button>
+          <div class="cam-group">
+            <button type="button" data-cam-preset="exterior" class="btn-chip active">Fachada</button>
+            <button type="button" data-cam-preset="interior" class="btn-chip">Planta 3D</button>
+            <button type="button" data-cam-preset="balcony" class="btn-chip">Balcón</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pisos-workspace">
+        <!-- Left Vertical Floor Selector -->
+        <aside class="glass-panel tower-selector" aria-label="Selector de pisos">
+          <div class="selector-head">
+            <span class="mono-tag">TORRE MIRADOR</span>
+            <small>12 Niveles</small>
+          </div>
+          <div id="floor-list" class="floor-list"></div>
+        </aside>
+
+        <!-- Open center space so the 3D building & cutaway remain unobstructed -->
+        <div class="pisos-viewport-gap" aria-hidden="true"></div>
+
+        <!-- Right Apartment Blueprint & Specs Panel -->
+        <aside class="glass-panel unit-inspector">
+          <div class="unit-header">
+            <div>
+              <span class="mono-tag" id="selected-floor-height">10.0 m – 12.8 m</span>
+              <h3 id="selected-floor-title">Piso 3 · Residencial</h3>
+              <p id="selected-floor-subtitle" class="muted-text"></p>
+            </div>
+          </div>
+
+          <div id="unit-tabs" class="unit-tabs"></div>
+
+          <div class="unit-title-row">
+            <h4 id="selected-unit-name">Residencia Vista Parque</h4>
+            <strong class="price-tag" id="selected-unit-price">$299,400</strong>
+          </div>
+          <p id="selected-unit-desc" class="unit-desc"></p>
+
+          <div class="specs-grid">
+            <div class="spec-item">
+              <span>Área Privada</span>
+              <strong id="selected-unit-area">128 m²</strong>
+            </div>
+            <div class="spec-item">
+              <span>Balcón</span>
+              <strong id="selected-unit-terrace">18 m²</strong>
+            </div>
+            <div class="spec-item">
+              <span>Distribución</span>
+              <strong id="selected-unit-rooms">3 Hab · 3 Baños</strong>
+            </div>
+            <div class="spec-item">
+              <span>Orientación</span>
+              <strong id="selected-unit-orient">Sur / Poniente</strong>
+            </div>
+          </div>
+
+          <div class="blueprint-box">
+            <div class="blueprint-head">
+              <span class="mono-tag">PLANO ARQUITECTÓNICO INTERIOR</span>
+              <small>Sincronizado con Corte 3D</small>
+            </div>
+            <div id="blueprint-container"></div>
+          </div>
+
+          <a href="#contacto" class="btn-primary btn-full">Solicitar Cotización de este Apartamento</a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 4: LUZ, ATMÓSFERA Y ACABADOS -->
+    <section id="acabados" data-scene="acabados" class="section-acabados">
+      <div class="glass-panel acabados-card">
+        <span class="eyebrow">SIMULACIÓN SOLAR &amp; MATERIALIDAD</span>
+        <h2>Evalúa la fachada en cada hora del día</h2>
+        <p>
+          Cambia entre iluminación diurna, atardecer dorado y escena nocturna para observar cómo responde la piedra
+          arenisca, los antepechos metálicos y la iluminación de los caminos peatonales.
+        </p>
+
+        <div class="lighting-showcase">
+          <button type="button" data-lighting="day" class="light-card active">
+            <strong>Día Claro</strong>
+            <span>Luz cenital arquitectónica</span>
+          </button>
+          <button type="button" data-lighting="sunset" class="light-card">
+            <strong>Atardecer</strong>
+            <span>Sombras largas doradas</span>
+          </button>
+          <button type="button" data-lighting="night" class="light-card">
+            <strong>Noche</strong>
+            <span>Ventanales &amp; bolardos cálidos</span>
+          </button>
+        </div>
+
+        <div class="materials-strip">
+          <div class="swatch">
+            <span class="swatch-dot" style="background:#937152"></span>
+            <div><strong>Arenisca Cálida</strong><small>Fachada ventilada</small></div>
+          </div>
+          <div class="swatch">
+            <span class="swatch-dot" style="background:#262320"></span>
+            <div><strong>Basalto Natural</strong><small>Zócalo y bordillos</small></div>
+          </div>
+          <div class="swatch">
+            <span class="swatch-dot" style="background:#c59b6d"></span>
+            <div><strong>Roble Europeo</strong><small>Pisos interiores</small></div>
+          </div>
+          <div class="swatch">
+            <span class="swatch-dot" style="background:#2f4c5e"></span>
+            <div><strong>Vidrio Low-E</strong><small>Aislamiento térmico</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: COTIZADOR Y CONTACTO -->
+    <section id="contacto" data-scene="contacto" class="section-contacto">
+      <div class="glass-panel contact-card">
+        <span class="eyebrow">SALA DE VENTAS · CONSTRUCTORA</span>
+        <h2>Agenda tu recorrido personalizado</h2>
+        <p>
+          Recibe el dossier completo de acabados, planos detallados en PDF y financiación directa para la unidad que
+          elegiste en la Maqueta Virtual.
+        </p>
+
+        <form id="quote-form" class="quote-form">
+          <label>
+            <span>Unidad Seleccionada</span>
+            <input id="quote-unit" type="text" readonly value="Piso 3 · Residencial — Apto A · 128 m²" />
+          </label>
+          <div class="form-row">
+            <label>
+              <span>Nombre Completo</span>
+              <input type="text" required placeholder="Ej. Camila Mendoza" />
+            </label>
+            <label>
+              <span>Correo Electrónico</span>
+              <input type="email" required placeholder="camila@correo.com" />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>
+              <span>Teléfono / WhatsApp</span>
+              <input type="tel" placeholder="+57 300 000 0000" />
+            </label>
+            <label>
+              <span>Modalidad de Visita</span>
+              <select>
+                <option>Recorrido Virtual Guiado</option>
+                <option>Visita Presencial en Sala de Ventas</option>
+                <option>Solo Cotización y Planos PDF</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit" class="btn-primary btn-full">Enviar Solicitud de Información</button>
+          <p id="quote-feedback" class="quote-feedback" role="status"></p>
+        </form>
+      </div>
+
+      <footer class="site-footer glass-panel">
+        <div>
+          <strong>Maqueta Virtual</strong>
+        </div>
+        <small>
+          Modelo 3D base: "Hin Yerevantsi St 47A, Yerevan — Tiny Yerevan" por 032zolotarev (CC-BY-4.0).
+        </small>
+      </footer>
+    </section>
+  </main>
+
+  <script type="module" src="./three.js"></script>
+</body>
+</html>
